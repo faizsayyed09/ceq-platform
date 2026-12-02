@@ -1,10 +1,15 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Callable, Mapping, Protocol
 
 from modules.constants import MAX_AUDIO_DURATION_SECONDS, MAX_FILE_SIZE_MB
+
+
+class SecretProvider(Protocol):
+    def get_secret(self, name: str) -> str: ...
 
 
 def read_secret_file(environment_name: str) -> str | None:
@@ -49,9 +54,50 @@ class Settings:
     prematch_top_n: int = int(os.getenv("PREMATCH_TOP_N", "3"))
 
     genesys_client_id: str | None = os.getenv("GENESYS_CLIENT_ID") or None
-    genesys_client_secret: str | None = os.getenv("GENESYS_CLIENT_SECRET") or None
+    genesys_client_secret: str | None = read_secret_file("GENESYS_CLIENT_SECRET")
     genesys_region: str = os.getenv("GENESYS_REGION", "mypurecloud.com")
+    key_vault_url: str | None = os.getenv("KEY_VAULT_URL") or None
+    genesys_client_secret_name: str | None = os.getenv("GENESYS_CLIENT_SECRET_NAME") or None
+    azure_managed_identity_client_id: str | None = os.getenv("AZURE_MANAGED_IDENTITY_CLIENT_ID") or None
+    azure_key_vault_token_scope: str = os.getenv("AZURE_KEY_VAULT_TOKEN_SCOPE", "https://vault.azure.net/.default")
+
+
+def resolve_settings(
+    settings: Settings,
+    *,
+    environ: Mapping[str, str] | None = None,
+    secret_provider_factory: Callable[[Settings], SecretProvider] | None = None,
+) -> Settings:
+    env = os.environ if environ is None else environ
+    if settings.app_env.strip().lower() not in {"production", "prod"}:
+        return settings
+    if settings.allow_manual_token_testing or env.get("GENESYS_MANUAL_TOKEN"):
+        raise RuntimeError("Manual Genesys token testing is not permitted in production")
+    if env.get("GENESYS_CLIENT_SECRET") and not env.get("GENESYS_CLIENT_SECRET_FILE"):
+        raise RuntimeError("Production Genesys client secrets must use Key Vault or a mounted secret file")
+    if settings.key_vault_url or settings.genesys_client_secret_name:
+        if not settings.key_vault_url or not settings.genesys_client_secret_name:
+            raise RuntimeError("KEY_VAULT_URL and GENESYS_CLIENT_SECRET_NAME must be configured together")
+        if secret_provider_factory:
+            secret_provider = secret_provider_factory(settings)
+        else:
+            from services.azure_identity import KeyVaultSecretProvider, create_azure_credential
+
+            credential = create_azure_credential(
+                settings.app_env,
+                managed_identity_client_id=settings.azure_managed_identity_client_id,
+            )
+            secret_provider = KeyVaultSecretProvider(
+                vault_url=settings.key_vault_url,
+                token_provider=lambda scope: credential.get_token(scope).token,
+                token_scope=settings.azure_key_vault_token_scope,
+            )
+        secret = secret_provider.get_secret(settings.genesys_client_secret_name)
+        return replace(settings, genesys_client_secret=secret)
+    if not env.get("GENESYS_CLIENT_SECRET_FILE") or not settings.genesys_client_secret:
+        raise RuntimeError("Production requires Key Vault or GENESYS_CLIENT_SECRET_FILE for Genesys credentials")
+    return settings
 
 
 def get_settings() -> Settings:
-    return Settings()
+    return resolve_settings(Settings())

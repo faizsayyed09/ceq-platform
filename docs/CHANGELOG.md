@@ -2,8 +2,7 @@
 
 ## Unreleased cleanup
 
-- Added repository-wide branch, diff, canonical implementation, dead-code, duplicate, archive, dependency, deployment, test, technical-debt, and release-readiness reports.
-- Removed tracked Python bytecode and pytest cache artifacts.
-- Archived legacy documentation, presentations, inventories, manual Azure deployment, and duplicate ACR automation candidates.
-- Reduced local Compose deployment to the API runtime; Langflow remains a compatibility asset outside the maintained deployment path.
-- Added role-based container preflight and readiness baseline in CEQ v3 Phase 8.
+- Recorded the selected Azure-centered Service Desk audit target and marked CEQ v3 documents as historical evidence.
+- Consolidated prior repository cleanup reports into `docs/REPOSITORY_HEALTH.md`.
+- Preserved active code, flow exports, infrastructure, and revision-suffixed CEQ v3 documents pending reference and parity review.
+- Captured the current test/compile baseline and the limitations of the local secret scan.

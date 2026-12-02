@@ -1,5 +1,7 @@
 # Deployment Guide
 
+> This guide describes the existing local/API deployment baseline. It is not a production deployment procedure for the newly selected Azure audit platform; target infrastructure, identity, networking, data retention, and release gates must be designed and approved first. See [Azure Audit Platform](./AZURE_AUDIT_PLATFORM.md).
+
 The maintained deployment path is:
 
 1. Docker image built from `docker/Dockerfile`.
@@ -58,6 +60,8 @@ Production images should be reproducible and vulnerability-scanned before releas
 ## Azure Container Apps
 
 The former `scripts/deploy-azure.ps1` path is archived. The maintained infrastructure baseline is `infra/main.bicep`; deployment through it requires the target environment, managed identity, secret store, and production network configuration.
+
+The current Bicep entry point now requires `genesysClientId`, `genesysClientSecretName`, and `genesysRegion` as deployment parameters. It passes only the Key Vault URI and secret name to the container; the Genesys client secret must already exist in that vault. The runtime identity has Key Vault Secrets User access from `infra/modules/keyvault.bicep`. Do not pass the secret value as a Bicep parameter or container environment variable. This wiring has not been validated against an Azure subscription and does not provision the remaining queue-worker, Speech/Language, Microsoft Graph, or SharePoint platform resources.
 
 ## Azure Readiness Gaps
 

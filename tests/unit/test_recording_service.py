@@ -104,6 +104,7 @@ def test_chunked_download_writes_stream_and_returns_safe_path(tmp_path):
 
     path = Path(result["file_path"])
     assert path.read_bytes() == b"abcdef"
+    assert "Authorization" not in session.calls[-1][1]["headers"]
     assert result["size_bytes"] == 6
     assert result["reused"] is False
     assert path.parent == tmp_path.resolve()
@@ -214,3 +215,21 @@ def test_filename_validation(tmp_path):
     assert validate_safe_filename("recording.mp3") == "recording.mp3"
     with pytest.raises(Exception):
         validate_safe_filename("../recording.mp3")
+
+
+def test_legacy_media_download_does_not_send_supplied_bearer_token(tmp_path):
+    import asyncio
+
+    session = MockSession([MockResponse(status_code=200, chunks=[b"audio"])])
+    service = RecordingService(storage_path=tmp_path)
+
+    asyncio.run(
+        service.download_media(
+            "https://api.mypurecloud.com/audio/signed",
+            "recording.mp3",
+            access_token="sensitive-token",
+            session=session,
+        )
+    )
+
+    assert session.calls[0][1]["headers"] == {"Accept": "audio/*"}

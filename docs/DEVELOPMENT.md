@@ -99,7 +99,7 @@ git switch feature/ceq-v3-architecture
 git pull --ff-only origin feature/ceq-v3-architecture
 git switch -c docs/<topic>
 pytest -q tests
-git add README.md STATUS.md docs
+git add README.md docs
 # Commit through the repository's approved workflow.
 ```
 
@@ -116,4 +116,4 @@ Do not commit:
 
 ## Documentation Maintenance
 
-Update `README.md`, `STATUS.md`, service documentation, environment documentation, and deployment status whenever behavior or infrastructure readiness materially changes. Treat diagrams as high-level views, not substitutes for implementation and tests.
+Update `README.md`, `docs/STATUS.md`, service documentation, environment documentation, and deployment status whenever behavior or infrastructure readiness materially changes. Treat diagrams as high-level views, not substitutes for implementation and tests.

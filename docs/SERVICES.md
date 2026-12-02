@@ -1,5 +1,7 @@
 # CEQ Services
 
+> This page inventories the current repository implementation. It does not claim that these services implement the newly selected target architecture. See [Azure Service Desk Audit Platform](./AZURE_AUDIT_PLATFORM.md) and [Repository Health](./REPOSITORY_HEALTH.md) for target state and migration dispositions.
+
 ## Auth Service
 
 **Implementation:** `services/genesys_auth.py`

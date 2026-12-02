@@ -243,7 +243,7 @@ class RecordingService:
         if part_path.is_symlink():
             raise RecordingStorageError("Refusing to write a symbolic-link partial file")
         try:
-            token, _, headers = self._credentials()
+            headers = {"Accept": "audio/*"}
             response = self.session.get(selected["media_uri"], headers=headers, timeout=self.http_timeout_seconds, stream=True)
             status = response.status_code
             if status == 401 or status == 403:
@@ -406,10 +406,7 @@ class RecordingService:
         if final_path.is_symlink():
             raise RecordingStorageError("Refusing to overwrite a symbolic-link recording")
         http = session or self.session
-        if access_token:
-            headers = {"Authorization": f"Bearer {access_token.strip()}", "Accept": "audio/*"}
-        else:
-            _, _, headers = self._credentials()
+        headers = {"Accept": "audio/*"}
         part_path = final_path.with_name(final_path.name + f".{os.getpid()}.part")
         total = 0
         try:
