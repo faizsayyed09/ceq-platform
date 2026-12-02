@@ -1,5 +1,9 @@
 # Security and PHI Protection
 
+## Target architecture status
+
+The selected Azure-centered platform is described in [the target architecture](./AZURE_AUDIT_PLATFORM.md) and is not yet production-validated. The controls below describe repository requirements and the intended security direction; they are not a compliance attestation. Validate Azure service eligibility, identity, network, retention, and audit controls with the organization's security and compliance owners.
+
 ## Security Scope
 
 CEQ processes operational Service Desk data, audio recordings, transcripts, ticket information, knowledge sources, reports, and potentially protected health information. Security controls must cover source, storage, processing, provider transfer, logs, and deletion.
@@ -32,7 +36,7 @@ Canonical audit evidence is distinct from provider-safe content:
 
 The legacy `redact_pii` compatibility flag maps `true` to `LLM_MODE` and `false` to `OFF`; new integrations should use `protection_mode`.
 
-Operational Service Desk identifiers such as employee/caller names, contacts, ticket/KB references, departments, locations, devices, and systems are not replaced solely because PHI protection is enabled. They remain available for authorized audit evidence.
+Workforce names and operational identifiers may be retained only when the field's role is supported by the approved policy and nearby context does not indicate a patient. Otherwise redact or route for review. The target evaluates Azure AI Language Smart Redaction against the role-aware policy; it must not be treated as a substitute for policy validation until labeled evaluation and owner approval pass.
 
 ## Storage and Retention
 

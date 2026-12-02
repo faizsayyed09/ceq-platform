@@ -1,6 +1,8 @@
-# CEQ Platform v3: Document Set (v2, 2026-11-01)
+# Historical CEQ Platform v3 Document Set (v2, 2026-11-01)
 
-Scope: Matcha is the Intelligence, Workflow, Mission, Dashboard and Governance layer. Azure is the compute, storage and PHI-processing layer. Power Automate feeds ServiceNow (SNOW) and KB data into Matcha Mission Storage, which stays authoritative. This set supersedes the four documents sent on 2026-10-31 and the plan sent earlier today. Nothing here changes repository files; these are architecture and ownership documents, and the specs describe behaviour, not code.
+> **Superseded for current target architecture on 2026-12-02.** The user-selected direction is now the Azure-centered Service Desk audit platform documented in [../AZURE_AUDIT_PLATFORM.md](../AZURE_AUDIT_PLATFORM.md). This folder is preserved as historical implementation/design evidence; its decisions and phase plan are not the current target. Current repository inventory and migration dispositions are in [../REPOSITORY_HEALTH.md](../REPOSITORY_HEALTH.md).
+
+Historical scope: Matcha was the Intelligence, Workflow, Mission, Dashboard and Governance layer. Azure was the compute, storage and PHI-processing layer. Power Automate fed ServiceNow (SNOW) and KB data into Matcha Mission Storage. These documents describe that former direction and historical tested/documented evidence, not the current target.
 
 Evidence labels used everywhere: **Tested** (observed in a live test), **Documented** (in a Matcha API document, not run), **Observed in export** (read from a flow or workbook you supplied), **Proposed** (my recommendation, needs your approval), **Unknown** (needs an answer).
 

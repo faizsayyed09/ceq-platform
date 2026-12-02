@@ -4,12 +4,9 @@ CEQ Platform is a FastAPI service for Genesys recording retrieval, transcription
 
 ## Architecture
 
-- Matcha/Missions own workflow, governance, authority, ticket confirmation, dashboards, and Mission Storage.
-- Azure owns compute, transcription, PHI processing, pre-match, jobs, and derived caches.
-- Matcha never holds duplicate authoritative SNOW/KB data; Azure must never call a Mission.
-- The maintained CEQ v3 source is [docs/ceq-v3/00_INDEX.md](docs/ceq-v3/00_INDEX.md).
+The selected target is an Azure-centered Service Desk audit platform: Genesys recording ingestion, Azure AI Speech transcription, role-aware PHI protection, ServiceNow report correlation, verified MatchaOS knowledge/audit APIs, and SharePoint as the authoritative final audit store. The target is **proposed and not yet implemented or production-validated**.
 
-See [Architecture](docs/ARCHITECTURE.md), [Services](docs/SERVICES.md), and the ownership matrix under `docs/ceq-v3/`.
+See the [target architecture](docs/AZURE_AUDIT_PLATFORM.md), [repository health and migration dispositions](docs/REPOSITORY_HEALTH.md), [current code architecture](docs/ARCHITECTURE.md), and [services inventory](docs/SERVICES.md). The documents under `docs/ceq-v3/` are retained as historical implementation/design evidence; their former decisions do not override the newly selected target.
 
 ## Run locally
 
@@ -42,6 +39,8 @@ Use Key Vault, Container Apps secrets, mounted `_FILE` secrets, or approved envi
 
 ## Maintained documentation
 
+- [Azure audit platform target](docs/AZURE_AUDIT_PLATFORM.md)
+- [Repository health and cleanup record](docs/REPOSITORY_HEALTH.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Services](docs/SERVICES.md)
 - [Deployment](docs/DEPLOYMENT.md)

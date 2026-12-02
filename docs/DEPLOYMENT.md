@@ -1,5 +1,7 @@
 # Deployment Guide
 
+> This guide describes the existing local/API deployment baseline. It is not a production deployment procedure for the newly selected Azure audit platform; target infrastructure, identity, networking, data retention, and release gates must be designed and approved first. See [Azure Audit Platform](./AZURE_AUDIT_PLATFORM.md).
+
 The maintained deployment path is:
 
 1. Docker image built from `docker/Dockerfile`.
