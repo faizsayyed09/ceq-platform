@@ -61,6 +61,8 @@ Production images should be reproducible and vulnerability-scanned before releas
 
 The former `scripts/deploy-azure.ps1` path is archived. The maintained infrastructure baseline is `infra/main.bicep`; deployment through it requires the target environment, managed identity, secret store, and production network configuration.
 
+The current Bicep entry point now requires `genesysClientId`, `genesysClientSecretName`, and `genesysRegion` as deployment parameters. It passes only the Key Vault URI and secret name to the container; the Genesys client secret must already exist in that vault. The runtime identity has Key Vault Secrets User access from `infra/modules/keyvault.bicep`. Do not pass the secret value as a Bicep parameter or container environment variable. This wiring has not been validated against an Azure subscription and does not provision the remaining queue-worker, Speech/Language, Microsoft Graph, or SharePoint platform resources.
+
 ## Azure Readiness Gaps
 
 Before production Azure deployment, verify:

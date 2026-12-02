@@ -17,6 +17,17 @@ The current implementation is not yet the Azure audit platform described in [the
 
 One existing Starlette deprecation warning appeared during pytest. The skipped test and warning are unchanged baseline observations.
 
+## Current implementation verification
+
+| Check | Result |
+|---|---|
+| `python -m pytest -q tests` | **Passed:** 232 passed, 1 skipped |
+| `python -m compileall -q api modules services components contracts providers` | **Passed** |
+| `az bicep build --file infra\main.bicep --stdout` | **Passed locally.** This validates template syntax only; it does not validate resource policy, subscription quotas, RBAC propagation, or deployment. |
+| `git diff --check` | **Passed** |
+
+The Bicep compile found invalid nested `var`/`resource` declarations in the existing storage and Key Vault modules. Those declarations were moved to valid module scope while preserving the intended storage and Key Vault role assignments and Key Vault security properties.
+
 ## Module disposition
 
 These are migration dispositions, not permission to delete code. Every implementation change must first run the touched module's existing tests. No active module is retired until replacement parity or shadow evidence passes.
@@ -24,7 +35,7 @@ These are migration dispositions, not permission to delete code. Every implement
 | Area | Disposition | Reason / gate |
 |---|---|---|
 | `services/genesys_auth.py` | **ADAPT** | Retain tested Genesys OAuth behavior while moving production secret retrieval to managed identity and Key Vault; enforce development-only temporary tokens. |
-| `services/recording.py` | **ADAPT** | Reuse validated interaction/recording retrieval where compatible; prove safe download and metadata handling against Genesys. |
+| `services/recording.py` | **ADAPT** | Reuse validated interaction/recording retrieval where compatible; prevent OAuth bearer forwarding to recording media URIs; prove safe download and metadata handling against Genesys. |
 | Local Whisper/transcriber code in `services/` and `components/` | **REWRITE**, then **RETIRE** only after parity | The target specifies Azure AI Speech Fast Transcription. Preserve current behavior until transcript and audit-evidence parity passes. |
 | `services/phi_protection.py`, `modules/` PHI code, component PHI code | **ADAPT** | Evaluate Azure AI Language Smart Redaction while preserving role-aware policy behavior, fail-closed handling, and caller-name correlation. No PHI engine is deleted before labeled evaluation and policy approval. |
 | `services/fingerprint_service.py`, `services/ticket_matching_service.py`, `services/matching.py` | **ADAPT** | Reassess matching against protected ServiceNow attachments and approved Genesys metadata; retain compatibility until labeled match parity is established. |
@@ -53,6 +64,10 @@ These are migration dispositions, not permission to delete code. Every implement
 ## Secret-scan limits
 
 `gitleaks` was not installed in the environment. A local redacted heuristic scan and targeted Git-history searches for known Matcha key formats were used; no confirmed credential literal was identified by those checks. This is not a complete credential audit. Before release, run the approved secret scanner over the full repository and history in a controlled environment; never display or copy matched values. Existing reports about previously exposed credentials remain historical and require credential-owner review/rotation through the approved operational process.
+
+## Azure access constraint
+
+Azure CLI is installed but no Azure login is active, and the Azure subscription lookup returned no subscriptions. The Azure subscription MCP lookup also returned an empty list. Git remote authentication is separate: Git Credential Manager successfully published the Phase 0 commit to GitHub. No Azure resource deployment, subscription quota/cost validation, or live Speech/Language/Graph/MatchaOS test has been performed.
 
 ## Repository maintenance rules
 

@@ -7,6 +7,10 @@ param registryServer string
 @secure()
 param serviceApiToken string
 
+param keyVaultUri string
+param genesysClientId string
+param genesysClientSecretName string
+param genesysRegion string
 param managedIdentityId string
 param managedIdentityClientId string
 param storageAccountEndpoint string
@@ -113,6 +117,26 @@ resource app 'Microsoft.App/containerApps@2026-01-01' = {
             {
               name: 'AZURE_CLIENT_ID'
               value: managedIdentityClientId
+            }
+            {
+              name: 'AZURE_MANAGED_IDENTITY_CLIENT_ID'
+              value: managedIdentityClientId
+            }
+            {
+              name: 'KEY_VAULT_URL'
+              value: keyVaultUri
+            }
+            {
+              name: 'GENESYS_CLIENT_ID'
+              value: genesysClientId
+            }
+            {
+              name: 'GENESYS_CLIENT_SECRET_NAME'
+              value: genesysClientSecretName
+            }
+            {
+              name: 'GENESYS_REGION'
+              value: genesysRegion
             }
             {
               name: 'AZURE_STORAGE_ACCOUNT_URL'

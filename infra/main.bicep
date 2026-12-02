@@ -10,6 +10,9 @@ param serviceApiToken string
 param storageAccountName string
 param searchServiceName string
 param keyVaultName string
+param genesysClientId string
+param genesysClientSecretName string
+param genesysRegion string
 param managedIdentityName string = 'id-ceq-dev'
 param imageDigest string
 
@@ -72,6 +75,10 @@ module app './modules/containerapp.bicep' = {
     acrName: acr.outputs.name
     managedIdentityPrincipalId: identity.outputs.principalId
     serviceApiToken: serviceApiToken
+    keyVaultUri: keyVault.outputs.uri
+    genesysClientId: genesysClientId
+    genesysClientSecretName: genesysClientSecretName
+    genesysRegion: genesysRegion
     managedIdentityId: identity.outputs.id
     managedIdentityClientId: identity.outputs.clientId
     storageAccountEndpoint: storage.outputs.accountEndpoint

@@ -5,6 +5,8 @@ param kbContainerName string = 'ceq-kb'
 param evidenceContainerName string = 'evidence'
 param runtimePrincipalId string = ''
 
+var blobDataContributorRoleId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')
+
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   name: storageAccountName
   location: location
@@ -47,17 +49,15 @@ resource evidenceContainer 'Microsoft.Storage/storageAccounts/blobServices/conta
   properties: {
     publicAccess: 'None'
   }
+}
 
-  var blobDataContributorRoleId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')
-
-  resource blobRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(runtimePrincipalId)) {
-    name: guid(storage.id, runtimePrincipalId, blobDataContributorRoleId)
-    scope: storage
-    properties: {
-      principalId: runtimePrincipalId
-      principalType: 'ServicePrincipal'
-      roleDefinitionId: blobDataContributorRoleId
-    }
+resource blobRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(runtimePrincipalId)) {
+  name: guid(storage.id, runtimePrincipalId, blobDataContributorRoleId)
+  scope: storage
+  properties: {
+    principalId: runtimePrincipalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: blobDataContributorRoleId
   }
 }
 
